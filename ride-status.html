@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnRoute Ride Status</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #080808;
+      --card: rgba(255,255,255,0.04);
+      --line: rgba(255,255,255,0.08);
+      --text: #f5f0e8;
+      --muted: rgba(245,240,232,0.65);
+      --accent: #ff4d1c;
+      --pink: #ff6ea8;
+      --green: #7CFFB2;
+      --blue: #5ba7ff;
+      --gold: #ffcc4d;
+      --purple: #a86cff;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255,77,28,0.12), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(91,167,255,0.08), transparent 24%),
+        #080808;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      animation: fadePage 0.6s ease;
+      position: relative;
+    }
+
+    @keyframes fadePage {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 70px 70px;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 40px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 30px;
+      letter-spacing: 0.05em;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 28px 60px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .hero {
+      text-align: center;
+      margin-top: 10px;
+      margin-bottom: 30px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(124,255,178,0.08);
+      border: 1px solid rgba(124,255,178,0.18);
+      color: #b5ffd1;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(42px, 7vw, 80px);
+      line-height: 0.95;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 24px;
+      margin-top: 28px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 30px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+
+    .left-panel {
+      padding: 30px;
+    }
+
+    .right-panel {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: #9fd3ff;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 34px;
+      margin-bottom: 10px;
+    }
+
+    .panel-sub {
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+
+    .status-banner {
+      border-radius: 24px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(124,255,178,0.18);
+      background: rgba(124,255,178,0.07);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .status-banner h3 {
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+
+    .status-banner p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .pulse {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 rgba(124,255,178,0.6);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(124,255,178,0.6); }
+      70% { box-shadow: 0 0 0 18px rgba(124,255,178,0); }
+      100% { box-shadow: 0 0 0 0 rgba(124,255,178,0); }
+    }
+
+    .driver-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .driver-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .driver-profile {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .driver-name {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .trust {
+      color: var(--gold);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .female-badge {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,110,168,0.12);
+      border: 1px solid rgba(255,110,168,0.25);
+      color: #ffb7d2;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .mini-box {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .mini-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(245,240,232,0.45);
+      margin-bottom: 6px;
+    }
+
+    .mini-value {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .map-box {
+      display: none;
+      margin-top: 20px;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .map-box.show {
+      display: block;
+    }
+
+    .map-frame {
+      width: 100%;
+      height: 320px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 16px;
+      background: #111;
+    }
+
+    .map-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      filter: grayscale(0.15) contrast(1.05);
+    }
+
+    .eta-strip {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .eta-pill {
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(91,167,255,0.08);
+      border: 1px solid rgba(91,167,255,0.18);
+      color: #b7d8ff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .action-btn {
+      flex: 1;
+      min-width: 180px;
+      padding: 16px;
+      border: none;
+      border-radius: 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .eta-btn {
+      background: linear-gradient(135deg, var(--blue), #7ebcff);
+      color: white;
+    }
+
+    .finish-btn {
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      color: white;
+      display: none;
+    }
+
+    .finish-btn.show {
+      display: block;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .summary-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .summary-box h3 {
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 14px;
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+    }
+
+    .summary-label {
+      color: rgba(245,240,232,0.62);
+    }
+
+    .summary-value {
+      font-weight: 700;
+    }
+
+    .completed-box {
+      display: none;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .completed-box.show {
+      display: block;
+    }
+
+    .complete-card {
+      padding: 22px;
+      border-radius: 24px;
+      background: rgba(124,255,178,0.06);
+      border: 1px solid rgba(124,255,178,0.18);
+      margin-bottom: 20px;
+    }
+
+    .complete-card h3 {
+      font-size: 24px;
+      margin-bottom: 8px;
+      color: #baffd4;
+    }
+
+    .complete-card p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .rating-box {
+      margin-top: 20px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 22px;
+    }
+
+    .rating-box h4 {
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .stars {
+      display: flex;
+      gap: 12px;
+      font-size: 34px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .star {
+      cursor: pointer;
+      opacity: 0.35;
+      transition: 0.2s ease;
+    }
+
+    .star.active {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    .trust-user {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(168,108,255,0.08);
+      border: 1px solid rgba(168,108,255,0.18);
+      color: #dcc8ff;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .logout-btn {
+      width: 100%;
+      padding: 17px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #2f2f2f, #1a1a1a);
+      color: white;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.25s ease;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .logout-btn.show {
+      display: block;
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 980px) {
+      .topbar {
+        padding: 24px 20px;
+      }
+
+      .page {
+        padding: 10px 18px 50px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 {
+        font-size: 58px;
+      }
+
+      .map-frame {
+        height: 260px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="logo">On<span>R</span></div>
+  </div>
+
+  <div class="page">
+    <section class="hero">
+      <div class="hero-tag">Ride Lifecycle</div>
+      <h1 id="heroTitle">RIDE IS BOOKED</h1>
+      <p id="heroSub">
+        Your ride has been successfully confirmed. Your driver is on the way.
+      </p>
+    </section>
+
+    <section class="layout">
+      <div class="card left-panel">
+        <div class="section-title">Live Ride Status</div>
+        <h2 class="panel-title">Your booking is active</h2>
+        <p class="panel-sub">Track your ride, view ETA, and complete your trip flow.</p>
+
+        <div class="status-banner" id="statusBanner">
+          <div>
+            <h3 id="statusText">Ride is Booked</h3>
+            <p id="statusDesc">Driver assigned and commitment lock successfully confirmed.</p>
+          </div>
+          <div class="pulse"></div>
+        </div>
+
+        <div class="driver-card">
+          <div class="driver-top">
+            <div class="driver-profile">
+              <div class="avatar">👩</div>
+              <div>
+                <div class="driver-name">Ananya Sharma</div>
+                <div class="trust">⭐ 4.9 / 5 Trust Score</div>
+              </div>
+            </div>
+            <div class="female-badge">Female Driver Priority</div>
+          </div>
+
+          <div class="detail-grid">
+            <div class="mini-box">
+              <div class="mini-label">Vehicle</div>
+              <div class="mini-value">🚘 Swift Dzire</div>
+            </div>
+
+            <div class="mini-box">
+              <div class="mini-label">Vehicle Number</div>
+              <div class="mini-value">HP 12 AB 4312</div>
+            </div>
+
+            <div class="mini-box">
+              <div class="mini-label">Fare</div>
+              <div class="mini-value">₹148</div>
+            </div>
+
+            <div class="mini-box">
+              <div class="mini-label">Commitment Lock Paid</div>
+              <div class="mini-value">₹15</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-box" id="mapBox">
+          <div class="map-frame">
+            <iframe
+              src="https://www.google.com/maps?q=Shimla&output=embed"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+
+          <div class="eta-strip">
+            <div class="eta-pill">📍 Driver is 1.8 km away</div>
+            <div class="eta-pill">⏱ ETA: 6 mins</div>
+            <div class="eta-pill">🛣 Route optimized</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="action-btn eta-btn" onclick="showETA()">Show ETA & Route</button>
+          <button class="action-btn finish-btn" id="finishBtn" onclick="finishRide()">Mark Ride as Finished</button>
+        </div>
+      </div>
+
+      <div class="card right-panel">
+        <div>
+          <div class="section-title">Trip Summary</div>
+
+          <div class="summary-box">
+            <h3>Current Status</h3>
+
+            <div class="summary-item">
+              <span class="summary-label">Ride State</span>
+              <span class="summary-value" id="summaryState">Booked</span>
+            </div>
+
+            <div class="summary-item">
+              <span class="summary-label">Driver</span>
+              <span class="summary-value">Ananya Sharma</span>
+            </div>
+
+            <div class="summary-item">
+              <span class="summary-label">Vehicle</span>
+              <span class="summary-value">Swift Dzire</span>
+            </div>
+
+            <div class="summary-item">
+              <span class="summary-label">Trust Score</span>
+              <span class="summary-value">⭐ 4.9 / 5</span>
+            </div>
+
+            <div class="summary-item">
+              <span class="summary-label">Payment</span>
+              <span class="summary-value">Advance Paid</span>
+            </div>
+          </div>
+
+          <div class="completed-box" id="completedBox">
+            <div class="complete-card">
+              <h3>Ride is Finished 🎉</h3>
+              <p>
+                Your trip has been completed successfully. Please rate your driver
+                and review your account trust score below.
+              </p>
+            </div>
+
+            <div class="rating-box">
+              <h4>Rate Your Driver</h4>
+              <div class="stars" id="stars">
+                <span class="star" onclick="rateDriver(1)">⭐</span>
+                <span class="star" onclick="rateDriver(2)">⭐</span>
+                <span class="star" onclick="rateDriver(3)">⭐</span>
+                <span class="star" onclick="rateDriver(4)">⭐</span>
+                <span class="star" onclick="rateDriver(5)">⭐</span>
+              </div>
+
+              <div class="trust-user" id="trustUserBox">
+                👤 <strong>Your Trust Score:</strong> 4.7 / 5  
+                <br>
+                Based on punctuality, cancellations, payment consistency, and ride behavior.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="logout-btn" id="logoutBtn" onclick="logout()">Log Out</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let routeShown = false;
+    let rideFinished = false;
+    let selectedRating = 0;
+
+    function showETA() {
+      if (routeShown) return;
+
+      routeShown = true;
+
+      document.getElementById("mapBox").classList.add("show");
+      document.getElementById("finishBtn").classList.add("show");
+
+      document.getElementById("statusText").textContent = "Driver Arriving";
+      document.getElementById("statusDesc").textContent = "Your driver is currently en route to your pickup point.";
+      document.getElementById("summaryState").textContent = "Driver Arriving";
+      document.getElementById("heroTitle").textContent = "ETA & ROUTE ACTIVE";
+      document.getElementById("heroSub").textContent =
+        "Your route is now visible. Track the driver and prepare for pickup.";
+    }
+
+    function finishRide() {
+      if (rideFinished) return;
+
+      rideFinished = true;
+
+      document.getElementById("statusText").textContent = "Ride is Finished";
+      document.getElementById("statusDesc").textContent = "Trip completed successfully. Please rate your driver.";
+      document.getElementById("summaryState").textContent = "Completed";
+      document.getElementById("heroTitle").textContent = "RIDE IS FINISHED";
+      document.getElementById("heroSub").textContent =
+        "Thanks for riding with OnRoute. Please leave your feedback below.";
+
+      document.getElementById("completedBox").classList.add("show");
+      document.getElementById("logoutBtn").classList.add("show");
+    }
+
+    function rateDriver(rating) {
+      selectedRating = rating;
+
+      const stars = document.querySelectorAll(".star");
+      stars.forEach((star, index) => {
+        if (index < rating) {
+          star.classList.add("active");
+        } else {
+          star.classList.remove("active");
+        }
+      });
+
+      document.getElementById("trustUserBox").innerHTML = `
+        👤 <strong>Your Trust Score:</strong> 4.7 / 5
+        <br>
+        You rated this driver <strong>${rating}/5</strong>. Your profile remains in excellent standing.
+      `;
+    }
+
+    function logout() {
+      document.body.style.transition = "opacity 0.4s ease";
+      document.body.style.opacity = "0";
+
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 400);
+    }
+  </script>
+</body>
+</html>

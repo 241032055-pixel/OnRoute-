@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OnRoute</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #080808;
+    --white: #f5f0e8;
+    --accent: #ff4d1c;
+    --accent2: #ffb800;
+    --mid: #1a1a1a;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    cursor: none;
+  }
+
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(255,77,28,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .bg-grid {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,77,28,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,77,28,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    animation: gridPulse 8s ease-in-out infinite;
+  }
+  @keyframes gridPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .road-line {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 100vh;
+    background: linear-gradient(to top, var(--accent), transparent);
+    opacity: 0.15;
+    animation: roadRush 2s linear infinite;
+  }
+  .road-line:nth-child(2) { left: 45%; animation-delay: 0.3s; opacity: 0.08; }
+  .road-line:nth-child(3) { left: 55%; animation-delay: 0.6s; opacity: 0.08; }
+  @keyframes roadRush {
+    0% { transform: translateX(-50%) scaleY(0); transform-origin: bottom; }
+    100% { transform: translateX(-50%) scaleY(1); transform-origin: bottom; }
+  }
+
+  .speed-lines {
+    position: fixed; inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .speed-line {
+    position: absolute;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255,184,0,0.3), transparent);
+    animation: speedLine 3s linear infinite;
+    opacity: 0;
+  }
+  @keyframes speedLine {
+    0% { opacity: 0; width: 0; left: -10%; }
+    20% { opacity: 1; }
+    80% { opacity: 0.5; }
+    100% { opacity: 0; width: 60%; left: 110%; }
+  }
+
+  .hero {
+    position: relative;
+    z-index: 10;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tag-top {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--accent);
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.5s;
+    margin-bottom: 16px;
+  }
+
+  .title-wrap {
+    position: relative;
+    overflow: visible;
+  }
+
+  .title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(100px, 20vw, 220px);
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    position: relative;
+    opacity: 0;
+    animation: titleReveal 1s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.8s;
+  }
+
+  .title::before,
+  .title::after {
+    content: 'OnRoute';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+  .title::before {
+    color: var(--accent);
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    animation: glitch1 4s infinite 2s;
+  }
+  .title::after {
+    color: var(--accent2);
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    animation: glitch2 4s infinite 2.2s;
+  }
+
+  @keyframes glitch1 {
+    0%, 90%, 100% { transform: translate(0); opacity: 0; }
+    92% { transform: translate(-4px, 2px); opacity: 0.8; }
+    94% { transform: translate(4px, -2px); opacity: 0.8; }
+    96% { transform: translate(-2px, 0); opacity: 0.6; }
+    98% { transform: translate(0); opacity: 0; }
+  }
+  @keyframes glitch2 {
+    0%, 90%, 100% { transform: translate(0); opacity: 0; }
+    92% { transform: translate(4px, -2px); opacity: 0.8; }
+    94% { transform: translate(-4px, 2px); opacity: 0.8; }
+    96% { transform: translate(2px, 0); opacity: 0.6; }
+    98% { transform: translate(0); opacity: 0; }
+  }
+
+  @keyframes titleReveal {
+    0% { opacity: 0; transform: translateY(60px) skewY(3deg); }
+    100% { opacity: 1; transform: translateY(0) skewY(0); }
+  }
+
+  .title-accent {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 1.4s;
+  }
+  .accent-line {
+    height: 3px;
+    background: var(--accent);
+    animation: lineExpand 1s cubic-bezier(0.16, 1, 0.3, 1) forwards 1.5s;
+    width: 0;
+  }
+  @keyframes lineExpand {
+    to { width: 120px; }
+  }
+  .accent-dot {
+    width: 8px; height: 8px;
+    background: var(--accent2);
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite 2s;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,184,0,0.4); }
+    50% { transform: scale(1.3); box-shadow: 0 0 0 8px rgba(255,184,0,0); }
+  }
+
+  .subtitle {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(14px, 2.5vw, 22px);
+    font-weight: 300;
+    font-style: italic;
+    letter-spacing: 0.05em;
+    color: rgba(245, 240, 232, 0.6);
+    margin-top: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 1.6s;
+  }
+  .subtitle span {
+    color: var(--accent2);
+    font-style: normal;
+    font-weight: 400;
+  }
+
+  .cta-wrap {
+    margin-top: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 2s;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .cta-btn {
+    background: var(--accent);
+    color: var(--white);
+    border: none;
+    padding: 14px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: none;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .cta-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: var(--accent2);
+    transition: left 0.3s ease;
+    z-index: -1;
+  }
+  .cta-btn:hover::before { left: 0; }
+  .cta-btn:hover { transform: translateY(-2px); }
+
+  .cta-link {
+    color: rgba(245,240,232,0.5);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(245,240,232,0.2);
+    padding-bottom: 2px;
+    cursor: none;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .cta-link:hover { color: var(--white); border-color: var(--white); }
+
+  .corner-info {
+    position: fixed;
+    bottom: 32px;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 40px;
+    z-index: 10;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 2.4s;
+  }
+  .corner-text {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.3);
+  }
+
+  .scroll-ind {
+    position: fixed;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 2.8s;
+    z-index: 10;
+  }
+  .scroll-text {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    writing-mode: vertical-rl;
+    color: rgba(245,240,232,0.3);
+    text-transform: uppercase;
+  }
+  .scroll-bar {
+    width: 1px;
+    height: 60px;
+    background: rgba(245,240,232,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .scroll-bar::after {
+    content: '';
+    position: absolute;
+    top: -100%;
+    width: 100%;
+    height: 100%;
+    background: var(--accent);
+    animation: scrollAnim 1.5s ease-in-out infinite 3s;
+  }
+  @keyframes scrollAnim {
+    0% { top: -100%; }
+    100% { top: 100%; }
+  }
+
+  .version {
+    position: fixed;
+    top: 32px;
+    right: 40px;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(245,240,232,0.25);
+    text-transform: uppercase;
+    z-index: 10;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 1s;
+  }
+
+  .logo-sm {
+    position: fixed;
+    top: 30px;
+    left: 40px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.05em;
+    color: var(--white);
+    z-index: 10;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 0.3s;
+  }
+  .logo-sm span { color: var(--accent); }
+
+  @keyframes fadeUp {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  .glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+  }
+  .glow-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(255,77,28,0.08) 0%, transparent 70%);
+    top: -100px; left: -100px;
+    animation: floatGlow 6s ease-in-out infinite;
+  }
+  .glow-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,184,0,0.06) 0%, transparent 70%);
+    bottom: -50px; right: -50px;
+    animation: floatGlow 8s ease-in-out infinite reverse;
+  }
+  @keyframes floatGlow {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(30px, 30px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<div class="bg-grid"></div>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<div class="speed-lines" id="speedLines"></div>
+<div class="road-line"></div>
+<div class="road-line"></div>
+<div class="road-line"></div>
+
+<div class="logo-sm">On<span>R</span></div>
+<div class="version">v1.0 — 2026</div>
+
+<section class="hero">
+  <div class="tag-top">✦ intelligent safety & fair mobility ✦</div>
+  <div class="title-wrap">
+    <h1 class="title">OnRoute</h1>
+    <div class="title-accent">
+      <div class="accent-line"></div>
+      <div class="accent-dot"></div>
+      <div class="accent-line"></div>
+    </div>
+  </div>
+  <p class="subtitle">The <span>better</span> Uber.</p>
+  <div class="cta-wrap">
+    <button class="cta-btn" onclick="goToLogin()">Get Onboard</button>
+    <a href="#" class="cta-link">Learn more →</a>
+  </div>
+</section>
+
+<div class="corner-info">
+  <span class="corner-text">Sakshi & Trishna</span>
+  <span class="corner-text">Software Engineering Website Prototype</span>
+</div>
+
+<div class="scroll-ind">
+  <span class="scroll-text">Scroll</span>
+  <div class="scroll-bar"></div>
+</div>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('ring');
+  let cx = 0, cy = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    cx = e.clientX; cy = e.clientY;
+    cursor.style.left = cx + 'px';
+    cursor.style.top = cy + 'px';
+  });
+
+  function animRing() {
+    rx += (cx - rx) * 0.12;
+    ry += (cy - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  document.querySelectorAll('button, a').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '20px';
+      cursor.style.height = '20px';
+      ring.style.width = '60px';
+      ring.style.height = '60px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '12px';
+      cursor.style.height = '12px';
+      ring.style.width = '40px';
+      ring.style.height = '40px';
+    });
+  });
+
+  const speedLinesEl = document.getElementById('speedLines');
+  function createSpeedLine() {
+    const line = document.createElement('div');
+    line.className = 'speed-line';
+    line.style.top = Math.random() * 100 + 'vh';
+    line.style.animationDuration = (2 + Math.random() * 2) + 's';
+    line.style.animationDelay = Math.random() * 3 + 's';
+    line.style.width = (100 + Math.random() * 200) + 'px';
+    speedLinesEl.appendChild(line);
+    setTimeout(() => line.remove(), 6000);
+  }
+function goToLogin() {
+  document.body.style.transition = "opacity 0.5s ease";
+  document.body.style.opacity = "0";
+
+  setTimeout(() => {
+    window.location.href = "login.html";
+  }, 500);
+}
+  setInterval(createSpeedLine, 400);
+</script>
+</body>
+</html>

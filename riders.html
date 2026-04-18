@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnRoute Riders</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #080808;
+      --card: rgba(255,255,255,0.04);
+      --line: rgba(255,255,255,0.08);
+      --text: #f5f0e8;
+      --muted: rgba(245,240,232,0.65);
+      --accent: #ff4d1c;
+      --accent2: #ffb800;
+      --green: #7CFFB2;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255,77,28,0.12), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(255,184,0,0.08), transparent 26%),
+        #080808;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      animation: pageFade 0.7s ease;
+      position: relative;
+    }
+
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 70px 70px;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 40px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 30px;
+      letter-spacing: 0.05em;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .back-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .back-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 28px 60px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .hero {
+      text-align: center;
+      margin-top: 20px;
+      margin-bottom: 34px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(255,77,28,0.08);
+      border: 1px solid rgba(255,77,28,0.2);
+      color: #ff9b82;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(44px, 7vw, 84px);
+      line-height: 0.95;
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .hero p {
+      max-width: 720px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      margin-top: 30px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 30px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+
+    .left-card {
+      padding: 34px;
+    }
+
+    .right-card {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: #ffb28d;
+      margin-bottom: 14px;
+    }
+
+    .big-title {
+      font-size: 34px;
+      margin-bottom: 10px;
+    }
+
+    .sub {
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 15px;
+      margin-bottom: 28px;
+    }
+
+    .rider-grid, .vehicle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .rider-card, .vehicle-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 22px;
+      cursor: pointer;
+      transition: 0.28s ease;
+    }
+
+    .rider-card:hover, .vehicle-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255,77,28,0.35);
+    }
+
+    .rider-card.active, .vehicle-card.active {
+      border-color: var(--accent);
+      background: rgba(255,77,28,0.12);
+      box-shadow: 0 14px 28px rgba(255,77,28,0.12);
+    }
+
+    .recommended {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255,184,0,0.12);
+      color: var(--accent2);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .vehicle-card h3, .rider-card h3 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .vehicle-card p, .rider-card p {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .vehicle-section, .split-section {
+      margin-top: 30px;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .split-section {
+      display: none;
+    }
+
+    .split-section.show {
+      display: block;
+    }
+
+    .split-box {
+      background: rgba(255,184,0,0.05);
+      border: 1px dashed rgba(255,184,0,0.28);
+      border-radius: 24px;
+      padding: 22px;
+    }
+
+    .split-box h4 {
+      font-size: 20px;
+      margin-bottom: 8px;
+      color: var(--accent2);
+    }
+
+    .split-box p {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .split-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .toggle-btn {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .toggle-btn.active {
+      background: rgba(255,184,0,0.14);
+      border-color: rgba(255,184,0,0.45);
+      color: #ffd566;
+    }
+
+    .split-users {
+      display: none;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .split-users.show {
+      display: flex;
+    }
+
+    .split-user {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 13px;
+      color: rgba(245,240,232,0.85);
+    }
+
+    .summary-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .summary-box h3 {
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 14px;
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+    }
+
+    .summary-label {
+      color: rgba(245,240,232,0.62);
+    }
+
+    .summary-value {
+      font-weight: 700;
+    }
+
+    .continue-btn {
+      width: 100%;
+      padding: 17px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent), #ff6b3d);
+      color: white;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .continue-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 980px) {
+      .topbar {
+        padding: 24px 20px;
+      }
+
+      .page {
+        padding: 10px 18px 50px;
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .rider-grid, .vehicle-grid, .split-toggle {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 {
+        font-size: 58px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="logo">On<span>R</span></div>
+    <button class="back-btn" onclick="goBack()">← Back</button>
+  </div>
+
+  <div class="page">
+    <section class="hero">
+      <div class="hero-tag">Ride Preferences</div>
+      <h1>WHO'S RIDING & HOW?</h1>
+      <p>
+        Choose how many passengers are joining this ride, then select the best ride type for your trip.
+      </p>
+    </section>
+
+    <section class="main-grid">
+      <div class="card left-card">
+        <div class="section-title">Passenger Selection</div>
+        <h2 class="big-title">How many riders?</h2>
+        <p class="sub">Pick the number of people joining this trip.</p>
+
+        <div class="rider-grid">
+          <div class="rider-card active" onclick="selectRiders(1, this)">
+            <h3>1 Rider</h3>
+            <p>Solo ride</p>
+          </div>
+          <div class="rider-card" onclick="selectRiders(2, this)">
+            <h3>2 Riders</h3>
+            <p>Pair ride</p>
+          </div>
+          <div class="rider-card" onclick="selectRiders(3, this)">
+            <h3>3 Riders</h3>
+            <p>Small group</p>
+          </div>
+          <div class="rider-card" onclick="selectRiders(4, this)">
+            <h3>4 Riders</h3>
+            <p>Full ride</p>
+          </div>
+        </div>
+
+        <div class="vehicle-section">
+          <div class="section-title">Ride Type</div>
+          <h2 class="big-title">Choose your vehicle</h2>
+          <p class="sub">We’ll recommend the best option based on rider count.</p>
+
+          <div class="vehicle-grid">
+            <div class="vehicle-card active" id="bikeCard" onclick="selectVehicle('Bike', this)">
+              <h3>🏍 Bike</h3>
+              <p>Fastest and cheapest for solo travel.</p>
+              <span class="recommended" id="bikeTag">Recommended</span>
+            </div>
+
+            <div class="vehicle-card" id="autoCard" onclick="selectVehicle('Auto', this)">
+              <h3>🛺 Auto</h3>
+              <p>Comfortable for short and medium shared rides.</p>
+              <span class="recommended" id="autoTag" style="display:none;">Recommended</span>
+            </div>
+
+            <div class="vehicle-card" id="carCard" onclick="selectVehicle('Car', this)">
+              <h3>🚘 Car</h3>
+              <p>Best for groups and longer rides with comfort.</p>
+              <span class="recommended" id="carTag" style="display:none;">Recommended</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-section" id="splitSection">
+          <div class="split-box">
+            <h4>Split Fare?</h4>
+            <p>Would you like to divide the ride cost among all passengers?</p>
+
+            <div class="split-toggle">
+              <button class="toggle-btn" id="splitYes" onclick="setSplit(true)">Yes, split fare</button>
+              <button class="toggle-btn active" id="splitNo" onclick="setSplit(false)">No, one person pays</button>
+            </div>
+
+            <div class="split-users" id="splitUsers"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card right-card">
+        <div>
+          <div class="section-title">Trip Summary</div>
+
+          <div class="summary-box">
+            <h3>Current Selection</h3>
+
+            <div class="summary-item">
+              <span class="summary-label">Passengers</span>
+              <span class="summary-value" id="summaryRiders">1 Rider</span>
+            </div>
+
+            <div class="summary-item">
+              <span class="summary-label">Vehicle</span>
+              <span class="summary-value" id="summaryVehicle">Bike</span>
+            </div>
+
+            <div class="summary-item">
+              <span class="summary-label">Fare Split</span>
+              <span class="summary-value" id="summarySplit">Not needed</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="continue-btn" onclick="goNext()">Continue to Ride Match →</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let selectedRiders = 1;
+    let splitFare = false;
+    let selectedVehicle = "Bike";
+
+    function selectRiders(num, card) {
+      selectedRiders = num;
+
+      document.querySelectorAll('.rider-card').forEach(el => el.classList.remove('active'));
+      card.classList.add('active');
+
+      document.getElementById("summaryRiders").textContent = `${num} Rider${num > 1 ? 's' : ''}`;
+
+      updateRecommendation();
+
+      const splitSection = document.getElementById("splitSection");
+
+      if (num > 1) {
+        splitSection.classList.add("show");
+        document.getElementById("summarySplit").textContent = splitFare ? "Enabled" : "Not enabled";
+      } else {
+        splitSection.classList.remove("show");
+        splitFare = false;
+        document.getElementById("summarySplit").textContent = "Not needed";
+        document.getElementById("splitUsers").classList.remove("show");
+        document.getElementById("splitUsers").innerHTML = "";
+        document.getElementById("splitNo").classList.add("active");
+        document.getElementById("splitYes").classList.remove("active");
+      }
+    }
+
+    function updateRecommendation() {
+      document.getElementById("bikeTag").style.display = "none";
+      document.getElementById("autoTag").style.display = "none";
+      document.getElementById("carTag").style.display = "none";
+
+      let recommendedVehicle = "Bike";
+
+      if (selectedRiders === 1) {
+        recommendedVehicle = "Bike";
+        document.getElementById("bikeTag").style.display = "inline-block";
+      } else if (selectedRiders === 2) {
+        recommendedVehicle = "Auto";
+        document.getElementById("autoTag").style.display = "inline-block";
+      } else {
+        recommendedVehicle = "Car";
+        document.getElementById("carTag").style.display = "inline-block";
+      }
+
+      selectedVehicle = recommendedVehicle;
+      document.getElementById("summaryVehicle").textContent = selectedVehicle;
+
+      document.querySelectorAll('.vehicle-card').forEach(el => el.classList.remove('active'));
+
+      if (recommendedVehicle === "Bike") {
+        document.getElementById("bikeCard").classList.add("active");
+      } else if (recommendedVehicle === "Auto") {
+        document.getElementById("autoCard").classList.add("active");
+      } else {
+        document.getElementById("carCard").classList.add("active");
+      }
+    }
+
+    function selectVehicle(vehicle, card) {
+      selectedVehicle = vehicle;
+      document.getElementById("summaryVehicle").textContent = vehicle;
+
+      document.querySelectorAll('.vehicle-card').forEach(el => el.classList.remove('active'));
+      card.classList.add('active');
+    }
+
+    function setSplit(choice) {
+      if (selectedRiders <= 1) return;
+
+      splitFare = choice;
+
+      const yesBtn = document.getElementById("splitYes");
+      const noBtn = document.getElementById("splitNo");
+      const splitUsers = document.getElementById("splitUsers");
+
+      yesBtn.classList.toggle("active", choice);
+      noBtn.classList.toggle("active", !choice);
+
+      if (choice) {
+        splitUsers.innerHTML = "";
+        for (let i = 1; i <= selectedRiders; i++) {
+          const chip = document.createElement("div");
+          chip.className = "split-user";
+          chip.textContent = `Person ${i}`;
+          splitUsers.appendChild(chip);
+        }
+        splitUsers.classList.add("show");
+        document.getElementById("summarySplit").textContent = "Enabled";
+      } else {
+        splitUsers.classList.remove("show");
+        splitUsers.innerHTML = "";
+        document.getElementById("summarySplit").textContent = "Not enabled";
+      }
+    }
+
+    function goBack() {
+      document.body.style.transition = "opacity 0.4s ease";
+      document.body.style.opacity = "0";
+
+      setTimeout(() => {
+        window.location.href = "safety.html";
+      }, 400);
+    }
+
+    function goNext() {
+  document.body.style.transition = "opacity 0.4s ease";
+  document.body.style.opacity = "0";
+
+  setTimeout(() => {
+    window.location.href = "drivers.html";
+  }, 400);
+}
+
+    updateRecommendation();
+  </script>
+
+</body>
+</html>

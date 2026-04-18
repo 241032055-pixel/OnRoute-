@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OnRoute Driver Match</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #080808;
+  --card: rgba(255,255,255,0.04);
+  --line: rgba(255,255,255,0.08);
+  --text: #f5f0e8;
+  --muted: rgba(245,240,232,0.65);
+  --accent: #ff4d1c;
+  --pink: #ff6ea8;
+  --green: #7CFFB2;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: radial-gradient(circle at top left, rgba(255,77,28,0.12), transparent 28%), #080808;
+  color: var(--text);
+  min-height: 100vh;
+  padding: 30px;
+}
+
+h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 64px;
+  margin-bottom: 10px;
+}
+
+p {
+  color: var(--muted);
+  margin-bottom: 30px;
+}
+
+.drivers-grid {
+  display: grid;
+  gap: 18px;
+}
+
+.driver-card {
+  padding: 22px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: 0.3s ease;
+  cursor: pointer;
+}
+
+.driver-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+
+.driver-card.female {
+  border: 1px solid var(--pink);
+  background: rgba(255,110,168,0.08);
+  box-shadow: 0 10px 30px rgba(255,110,168,0.15);
+}
+
+.driver-left {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+
+.driver-info h3 {
+  font-size: 18px;
+}
+
+.meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.badge {
+  font-size: 12px;
+  color: var(--pink);
+  margin-top: 4px;
+}
+
+.driver-right {
+  text-align: right;
+}
+
+.price {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.eta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.rating {
+  margin-top: 6px;
+  font-size: 14px;
+  color: gold;
+}
+
+.select-btn {
+  margin-top: 10px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: none;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.select-btn:hover {
+  transform: translateY(-1px);
+}
+
+.confirm-box {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.confirm-btn {
+  padding: 16px 40px;
+  border-radius: 20px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent), #ff6b3d);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>AVAILABLE RIDES</h1>
+<p>Choose your driver. Women drivers are prioritized for safer rides.</p>
+
+<div class="drivers-grid" id="driversList"></div>
+
+<div class="confirm-box">
+  <button class="confirm-btn" onclick="confirmRide()">Confirm Ride →</button>
+</div>
+
+<script>
+let selectedDriver = null;
+
+const drivers = [
+  {
+    name: "Ananya Sharma",
+    vehicle: "Car - Swift (HP 12 AB 1234)",
+    price: "₹220",
+    eta: "4 mins",
+    rating: 4.9,
+    gender: "female"
+  },
+  {
+    name: "Rahul Verma",
+    vehicle: "Auto (HP 11 XY 5678)",
+    price: "₹140",
+    eta: "3 mins",
+    rating: 4.5,
+    gender: "male"
+  },
+  {
+    name: "Priya Kapoor",
+    vehicle: "Bike (HP 10 ZZ 1122)",
+    price: "₹90",
+    eta: "2 mins",
+    rating: 4.8,
+    gender: "female"
+  },
+  {
+    name: "Amit Singh",
+    vehicle: "Car - WagonR (HP 09 AA 7788)",
+    price: "₹210",
+    eta: "5 mins",
+    rating: 4.3,
+    gender: "male"
+  }
+];
+
+function renderDrivers() {
+  const container = document.getElementById("driversList");
+
+  drivers.forEach((d, index) => {
+    const card = document.createElement("div");
+    card.className = "driver-card " + (d.gender === "female" ? "female" : "");
+
+    card.innerHTML = `
+      <div class="driver-left">
+        <div class="avatar">👤</div>
+        <div class="driver-info">
+          <h3>${d.name}</h3>
+          <div class="meta">${d.vehicle}</div>
+          ${d.gender === "female" ? '<div class="badge">Preferred for safety</div>' : ''}
+        </div>
+      </div>
+
+      <div class="driver-right">
+        <div class="price">${d.price}</div>
+        <div class="eta">${d.eta}</div>
+        <div class="rating">⭐ ${d.rating}</div>
+        <button class="select-btn" onclick="selectDriver(${index})">Select</button>
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+function selectDriver(index) {
+  selectedDriver = drivers[index];
+  alert("Selected: " + selectedDriver.name);
+}
+
+function confirmRide() {
+  if (!selectedDriver) {
+    alert("Please select a driver first.");
+    return;
+  }
+
+  document.body.style.transition = "opacity 0.4s ease";
+  document.body.style.opacity = "0";
+
+  setTimeout(() => {
+    window.location.href = "payment.html";
+  }, 400);
+}
+
+renderDrivers();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnRoute Women Safety Verification</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #080808;
+      --card: rgba(255,255,255,0.04);
+      --line: rgba(255,255,255,0.08);
+      --text: #f5f0e8;
+      --muted: rgba(245,240,232,0.65);
+      --accent: #ff4d1c;
+      --accent2: #ffb800;
+      --green: #90ffb5;
+      --pink: #ff6ea8;
+      --softPink: rgba(255,110,168,0.12);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: radial-gradient(circle at top left, rgba(255,77,28,0.12), transparent 28%),
+                  radial-gradient(circle at top right, rgba(255,110,168,0.10), transparent 25%),
+                  radial-gradient(circle at bottom left, rgba(255,184,0,0.08), transparent 28%),
+                  #080808;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      animation: pageFade 0.7s ease;
+      position: relative;
+    }
+
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 70px 70px;
+      pointer-events: none;
+      opacity: 0.3;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 40px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 30px;
+      letter-spacing: 0.05em;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .back-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .back-btn:hover {
+      border-color: var(--pink);
+      color: var(--pink);
+      transform: translateY(-2px);
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 1250px;
+      margin: 0 auto;
+      padding: 20px 30px 60px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .hero {
+      text-align: center;
+      margin-top: 30px;
+      margin-bottom: 40px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(255,110,168,0.08);
+      border: 1px solid rgba(255,110,168,0.2);
+      color: #ff9cc2;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(42px, 7vw, 72px);
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.8;
+    }
+
+    .skip-wrap {
+      margin-top: 22px;
+    }
+
+    .skip-btn {
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(245,240,232,0.75);
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .skip-btn:hover {
+      border-color: var(--accent2);
+      color: var(--accent2);
+      transform: translateY(-2px);
+    }
+
+    .safety-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 26px;
+      margin-top: 40px;
+    }
+
+    .main-card,
+    .side-card {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(16px);
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+
+    .main-card {
+      padding: 34px;
+    }
+
+    .side-card {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: #ffb6d1;
+      margin-bottom: 16px;
+    }
+
+    .verify-title {
+      font-size: 34px;
+      margin-bottom: 12px;
+    }
+
+    .verify-sub {
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 26px;
+      font-size: 15px;
+    }
+
+    .verify-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .verify-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 24px;
+      transition: 0.3s ease;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .verify-box:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255,110,168,0.35);
+      box-shadow: 0 18px 30px rgba(255,110,168,0.08);
+    }
+
+    .verify-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      margin-bottom: 16px;
+      background: rgba(255,110,168,0.12);
+      border: 1px solid rgba(255,110,168,0.2);
+    }
+
+    .verify-box h3 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .verify-box p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    .file-upload {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.03);
+      color: rgba(245,240,232,0.75);
+      font-size: 13px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .aadhar-btn {
+      background: linear-gradient(135deg, var(--accent), #ff6b3d);
+      color: white;
+    }
+
+    .face-btn {
+      background: linear-gradient(135deg, var(--pink), #ff8bb8);
+      color: white;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .status-panel {
+      margin-top: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 22px;
+      padding: 24px;
+    }
+
+    .status-panel h4 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .status-panel p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 13px;
+      color: rgba(245,240,232,0.85);
+      margin-right: 10px;
+      margin-bottom: 10px;
+    }
+
+    .verified-message {
+      display: none;
+      margin-top: 24px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(144,255,181,0.08);
+      border: 1px solid rgba(144,255,181,0.25);
+      color: var(--green);
+      font-size: 15px;
+      line-height: 1.7;
+      animation: reveal 0.35s ease;
+    }
+
+    .verified-message.show {
+      display: block;
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .camera-box {
+      margin-top: 24px;
+      display: none;
+      animation: reveal 0.35s ease;
+    }
+
+    .camera-box.show {
+      display: block;
+    }
+
+    .camera-frame {
+      width: 100%;
+      aspect-ratio: 16/10;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: #111;
+      position: relative;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scaleX(-1);
+    }
+
+    .face-scan {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .scan-box {
+      width: 180px;
+      height: 220px;
+      border: 2px solid rgba(255,110,168,0.9);
+      border-radius: 28px;
+      position: relative;
+      box-shadow: 0 0 30px rgba(255,110,168,0.15);
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #ff6ea8, transparent);
+      border-radius: 999px;
+      animation: scanMove 2s ease-in-out infinite;
+    }
+
+    @keyframes scanMove {
+      0% { top: 10px; opacity: 0.5; }
+      50% { top: calc(100% - 14px); opacity: 1; }
+      100% { top: 10px; opacity: 0.5; }
+    }
+
+    .camera-controls {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.25s ease;
+    }
+
+    .capture-btn {
+      background: var(--pink);
+      color: white;
+    }
+
+    .stop-btn {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .small-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .benefit-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .benefit-item {
+      padding: 18px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .benefit-item h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+      color: #ffd1e3;
+    }
+
+    .benefit-item p {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .next-btn {
+      width: 100%;
+      margin-top: 28px;
+      padding: 17px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      color: white;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .next-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 980px) {
+      .topbar {
+        padding: 24px 20px;
+      }
+
+      .page-wrap {
+        padding: 10px 18px 50px;
+      }
+
+      .safety-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .verify-options {
+        grid-template-columns: 1fr;
+      }
+
+      .camera-controls {
+        flex-direction: column;
+      }
+
+      .hero h1 {
+        font-size: 54px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="logo">On<span>R</span></div>
+    <button class="back-btn" onclick="goBack()">← Back</button>
+  </div>
+
+  <div class="page-wrap">
+    <section class="hero">
+      <div class="hero-tag">Women’s Safety Benefits</div>
+      <h1>SAFE. VERIFIED. PROTECTED.</h1>
+      <p>
+        Unlock women-focused safety benefits through secure identity verification.
+        Verify using Aadhaar / PAN or Face ID to activate enhanced ride protection features.
+      </p>
+
+      <div class="skip-wrap">
+        <button class="skip-btn" onclick="skipSafety()">Skip (Not Applicable)</button>
+      </div>
+    </section>
+
+    <section class="safety-grid">
+      <div class="main-card">
+        <div class="section-title">Identity Verification</div>
+        <h2 class="verify-title">Activate Women’s Safety Mode</h2>
+        <p class="verify-sub">
+          Complete verification to access identity-backed protections, ride safeguards,
+          and trusted safety features built into your OnRoute experience.
+        </p>
+
+        <div class="verify-options">
+          <div class="verify-box">
+            <div>
+              <div class="verify-icon">🪪</div>
+              <h3>Verify with Aadhaar / PAN</h3>
+              <p>Upload your Aadhaar or PAN card image for identity verification.</p>
+
+              <input type="file" id="idUpload" accept="image/*" class="file-upload">
+            </div>
+            <button class="action-btn aadhar-btn" onclick="verifyID()">Upload & Verify</button>
+          </div>
+
+          <div class="verify-box">
+            <div>
+              <div class="verify-icon">📷</div>
+              <h3>Verify with Face ID</h3>
+              <p>Launch your camera and complete a secure face scan for quick identity confirmation.</p>
+            </div>
+            <button class="action-btn face-btn" onclick="openCamera()">Verify with Face ID</button>
+          </div>
+        </div>
+
+        <div class="status-panel">
+          <h4>Verification Status</h4>
+          <p>Your account must complete at least one verification route to enable Women’s Safety Benefits.</p>
+          <div class="status-pill" id="aadhaarStatus">● ID (Aadhaar/PAN): Pending</div>
+          <div class="status-pill" id="faceStatus">● Face ID: Pending</div>
+        </div>
+
+        <div class="camera-box" id="cameraBox">
+          <div class="camera-frame">
+            <video id="video" autoplay playsinline></video>
+            <div class="face-scan">
+              <div class="scan-box">
+                <div class="scan-line"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="camera-controls">
+            <button class="small-btn capture-btn" onclick="captureFace()">Capture Face ID</button>
+            <button class="small-btn stop-btn" onclick="stopCamera()">Close Camera</button>
+          </div>
+        </div>
+
+        <div class="verified-message" id="verifiedMessage">
+          ✔ Women’s Safety Benefits successfully enabled. Your account is now verified for protected ride features.
+        </div>
+      </div>
+
+      <div class="side-card">
+        <div>
+          <div class="section-title">Safety Benefits</div>
+
+          <div class="benefit-list">
+            <div class="benefit-item">
+              <h3>SOS Emergency Alert</h3>
+              <p>
+                Instantly alert a trusted contact using the number you’ve provided.
+                Sends live ride details and location in real time.
+              </p>
+            </div>
+
+            <div class="benefit-item">
+              <h3>Suspicious Route Detection</h3>
+              <p>
+                Automatically alerts the female rider if the driver deviates from the expected route
+                or takes a potentially unsafe path.
+              </p>
+            </div>
+
+            <div class="benefit-item">
+              <h3>Well-Lit Route Optimization</h3>
+              <p>
+                Prioritizes safer, well-lit roads during nighttime travel to enhance visibility
+                and overall ride safety.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <button class="next-btn" onclick="goNext()">Continue →</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let stream = null;
+    let idVerified = false;
+    let faceVerified = false;
+
+    function verifyID() {
+      const fileInput = document.getElementById("idUpload");
+
+      if (!fileInput.files.length) {
+        alert("Please upload Aadhaar or PAN image.");
+        return;
+      }
+
+      idVerified = true;
+      document.getElementById("aadhaarStatus").innerHTML = "✔ ID (Aadhaar/PAN): Verified";
+      checkFinalVerification();
+    }
+
+    async function openCamera() {
+      const cameraBox = document.getElementById("cameraBox");
+      const video = document.getElementById("video");
+
+      cameraBox.classList.add("show");
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false
+        });
+
+        video.srcObject = stream;
+      } catch (error) {
+        alert("Camera access denied or unavailable.");
+        console.error(error);
+      }
+    }
+
+    function captureFace() {
+      if (!stream) {
+        alert("Please open the camera first.");
+        return;
+      }
+
+      faceVerified = true;
+      document.getElementById("faceStatus").innerHTML = "✔ Face ID: Verified";
+      stopCamera();
+      checkFinalVerification();
+    }
+
+    function stopCamera() {
+      const cameraBox = document.getElementById("cameraBox");
+
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+
+      cameraBox.classList.remove("show");
+    }
+
+    function checkFinalVerification() {
+      const verifiedMessage = document.getElementById("verifiedMessage");
+
+      if (idVerified || faceVerified) {
+        verifiedMessage.classList.add("show");
+      }
+    }
+
+    function skipSafety() {
+      document.body.style.transition = "opacity 0.4s ease";
+      document.body.style.opacity = "0";
+
+      setTimeout(() => {
+        window.location.href = "riders.html";
+      }, 400);
+    }
+
+    function goBack() {
+      document.body.style.transition = "opacity 0.4s ease";
+      document.body.style.opacity = "0";
+
+      setTimeout(() => {
+        window.location.href = "booking.html";
+      }, 400);
+    }
+
+    function goNext() {
+      if (!idVerified && !faceVerified) {
+        alert("Please complete at least one verification method first.");
+        return;
+      }
+
+      document.body.style.transition = "opacity 0.4s ease";
+      document.body.style.opacity = "0";
+
+      setTimeout(() => {
+        window.location.href = "riders.html";
+      }, 400);
+    }
+
+    window.addEventListener("beforeunload", () => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+    });
+  </script>
+</body>
+</html>
